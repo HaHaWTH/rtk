@@ -1,6 +1,8 @@
 name: CI
 
 on:
+  push:
+    branches: [chore/ci-gradlew-windows]
   pull_request:
     branches: [develop, master]
 
@@ -16,6 +18,7 @@ jobs:
 
   check-test-presence:
     name: test presence
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -54,6 +57,7 @@ jobs:
 
   rustdoc:
     name: rustdoc
+    if: github.event_name == 'pull_request'
     needs: fmt
     runs-on: ubuntu-latest
     steps:
@@ -172,6 +176,7 @@ jobs:
 
   security:
     name: Security Scan
+    if: github.event_name == 'pull_request'
     needs: clippy
     runs-on: ubuntu-latest
     steps:
@@ -293,6 +298,7 @@ jobs:
 
   semgrep:
     name: semgrep security scan
+    if: github.event_name == 'pull_request'
     needs: clippy
     runs-on: ubuntu-latest
     container:
@@ -309,6 +315,7 @@ jobs:
 
   benchmark:
     name: benchmark
+    if: github.event_name == 'pull_request'
     needs: clippy
     runs-on: ubuntu-latest
     steps:
@@ -344,7 +351,7 @@ jobs:
         env:
           RTK_BIN: target/debug/rtk
 
-  # The one PR job building the shipped profile: LTO problems only show at this link.
+  # Build the shipped profile to catch LTO errors at link time.
   release:
     name: release (build)
     needs: clippy
